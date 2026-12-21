@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Отменить бронь {{ booking }}?</h2>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Отменить</button></form>
+{% endblock %}

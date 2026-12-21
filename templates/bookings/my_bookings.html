@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">Мои брони</h2>
+<div class="card p-3">
+<table class="table mb-0">
+<tr><th>Комната</th><th>Дата</th><th>Время</th><th>Тема</th><th>Организатор</th><th>Статус</th><th></th></tr>
+{% for b in bookings %}
+<tr>
+    <td><a href="{% url 'room_detail' b.room.pk %}">{{ b.room.name }}</a></td>
+    <td>{{ b.date }}</td>
+    <td>{{ b.start_time }}–{{ b.end_time }}</td>
+    <td>
+        <strong>{{ b.topic }}</strong>
+        {% if b.description %}<div class="small text-muted">{{ b.description }}</div>{% endif %}
+    </td>
+    <td>{{ b.host|default:"—" }}</td>
+    <td>{{ b.get_status_display }}</td>
+    <td class="text-nowrap">
+        <a href="{% url 'booking_edit' b.pk %}" class="btn btn-sm btn-warning">Изменить</a>
+        {% if b.status == 'active' %}<a href="{% url 'booking_cancel' b.pk %}" class="btn btn-sm btn-danger">Отменить</a>{% endif %}
+    </td>
+</tr>
+{% empty %}<tr><td colspan="7">Нет броней</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

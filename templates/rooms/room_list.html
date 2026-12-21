@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">Переговорные комнаты</h2>
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto"><input name="capacity" value="{{ request.GET.capacity }}" class="form-control" placeholder="Вместимость от"></div>
+    <div class="col-auto"><input name="equipment" value="{{ request.GET.equipment }}" class="form-control" placeholder="Оборудование"></div>
+    <div class="col-auto"><input name="floor" value="{{ request.GET.floor }}" class="form-control" placeholder="Этаж"></div>
+    <div class="col-auto"><button class="btn btn-secondary">Фильтр</button></div>
+</form>
+{% if user.is_authenticated and user.is_manager_or_admin %}
+    <a href="{% url 'room_create' %}" class="btn btn-success mb-3">Добавить комнату</a>
+{% endif %}
+<div class="row g-4">
+{% for room in rooms %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            {% if room.photo %}
+                <img src="{{ room.photo.url }}" class="card-img-top" style="height:190px;object-fit:cover" alt="{{ room.name }}">
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height:150px">Нет фото</div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="mb-2"><a href="{% url 'room_detail' room.pk %}" class="text-decoration-none">{{ room.name }}</a></h5>
+                <p class="mb-2 text-muted small">Вместимость: {{ room.capacity }} чел. · Этаж: {{ room.floor }}</p>
+                <p class="mb-3">{{ room.equipment|default:"Оборудование не указано"|linebreaksbr }}</p>
+                <div class="mt-auto d-flex gap-2">
+                    <a href="{% url 'booking_create' %}?room={{ room.pk }}" class="btn btn-primary btn-sm">Забронировать</a>
+                    <a href="{% url 'room_detail' room.pk %}" class="btn btn-outline-secondary btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p>Комнат пока нет.</p>
+{% endfor %}
+</div>
+{% endblock %}

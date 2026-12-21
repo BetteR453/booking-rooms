@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-4">
+  {% if room.photo %}
+    <img src="{{ room.photo.url }}" class="w-100" style="max-height:420px;object-fit:cover" alt="{{ room.name }}">
+  {% endif %}
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h2 class="mb-1">{{ room.name }}</h2>
+        <p class="text-muted mb-3">Этаж {{ room.floor }} · до {{ room.capacity }} чел.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'booking_create' %}?room={{ room.pk }}" class="btn btn-primary">Забронировать</a>
+        {% if user.is_authenticated and user.is_manager_or_admin %}
+          <a href="{% url 'room_update' room.pk %}" class="btn btn-outline-secondary">Редактировать</a>
+        {% endif %}
+      </div>
+    </div>
+    <h5>Оборудование</h5>
+    <p>{{ room.equipment|default:"Не указано"|linebreaksbr }}</p>
+    {% if room.description %}
+      <h5>Описание</h5>
+      <p>{{ room.description|linebreaksbr }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if current_bookings %}
+<div class="card p-4 mb-4">
+  <h4 class="text-primary">Сейчас в комнате</h4>
+  {% for b in current_bookings %}
+    <div class="mb-2">
+      <strong>{{ b.topic }}</strong> ({{ b.start_time }}–{{ b.end_time }})
+      <div class="small text-muted">
+        Организатор: {{ b.host|default:"не указан" }} · Автор брони: {{ b.user.username }} · Участников: {{ b.participants }}
+      </div>
+      {% if b.description %}<div class="small">{{ b.description }}</div>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card p-4">
+  <h4>Ближайшие бронирования</h4>
+  {% if upcoming_bookings %}
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Дата</th><th>Время</th><th>Тема</th><th>Организатор</th><th>Автор</th><th>Участники</th></tr>
+      </thead>
+      <tbody>
+      {% for b in upcoming_bookings %}
+        <tr>
+          <td>{{ b.date }}</td>
+          <td>{{ b.start_time }}–{{ b.end_time }}</td>
+          <td>
+            <strong>{{ b.topic }}</strong>
+            {% if b.description %}<div class="small text-muted">{{ b.description }}</div>{% endif %}
+          </td>
+          <td>{{ b.host|default:"—" }}</td>
+          <td>{{ b.user.username }}</td>
+          <td>{{ b.participants }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="mb-0 text-muted">Нет запланированных броней.</p>
+  {% endif %}
+</div>
+{% endblock %}

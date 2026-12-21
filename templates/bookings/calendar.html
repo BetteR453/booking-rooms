@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h2 class="mb-0">Календарь занятости</h2>
+  <div class="d-flex align-items-center gap-3">
+    <span class="small"><span class="legend-dot" style="background:#2563eb"></span>Мои брони</span>
+    <span class="small"><span class="legend-dot" style="background:#64748b"></span>Чужие брони</span>
+  </div>
+</div>
+<select id="roomFilter" class="form-select mb-3" style="max-width:320px">
+    <option value="">Все комнаты</option>
+    {% for r in rooms %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+</select>
+<div id="calendar"></div>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales-all.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'timeGridWeek',
+        locale: 'ru',
+        firstDay: 1,
+        slotMinTime: '07:00:00',
+        slotMaxTime: '22:00:00',
+        allDaySlot: false,
+        nowIndicator: true,
+        height: 'auto',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        buttonText: {
+            today: 'Сегодня',
+            month: 'Месяц',
+            week: 'Неделя',
+            day: 'День'
+        },
+        events: function(info, success, failure) {
+            const room = document.getElementById('roomFilter').value;
+            fetch(`/bookings/events/?start=${info.startStr}&end=${info.endStr}&room=${room}`)
+                .then(r => r.json()).then(success).catch(failure);
+        },
+        eventDidMount: function(info) {
+            const p = info.event.extendedProps || {};
+            info.el.title = `${info.event.title}\nОрганизатор: ${p.host}\nУчастников: ${p.participants}\nАвтор: ${p.author}\n${p.description}`;
+        }
+    });
+    calendar.render();
+    document.getElementById('roomFilter').addEventListener('change', () => calendar.refetchEvents());
+});
+</script>
+{% endblock %}
